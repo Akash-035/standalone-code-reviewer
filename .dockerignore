@@ -1,0 +1,4 @@
+.env*
+*.pem
+.git
+node_modules
