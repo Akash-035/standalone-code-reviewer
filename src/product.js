@@ -1,5 +1,5 @@
 const installUrl = 'https://github.com/apps/codereviewerbyakash/installations/new';
-const demoUrl = 'https://github.com/Akash-035/Akash-035/pull/1';
+const demoUrl = 'https://github.com/Akash-035/Akash-035/pull/1#pullrequestreview-6176264613';
 
 export function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -35,37 +35,16 @@ export function landing() {
       <p class="eyebrow">Built for GitHub</p>
       <h1 id="headline">Review the diff.<br><em>Then merge.</em></h1>
       <p class="intro">Get a code review on every ready pull request in an approved repository. Catch edge cases and missing tests while the change is still fresh.</p>
-      <div class="actions"><a class="button primary" href="${installUrl}">Install on GitHub</a><a class="text-link" href="${demoUrl}">View example PR</a></div>
+      <div class="actions"><a class="button primary" href="${installUrl}">Install on GitHub</a><a class="text-link" href="${demoUrl}">Read the GitHub review</a></div>
     </div>
-    <figure class="demo" aria-labelledby="demo-caption">
-      <div class="demo-frame">
-        <div class="demo-top"><span class="branch-icon" aria-hidden="true"></span><strong>Pull request #1</strong><code>score.js</code></div>
-        <fieldset class="diff">
-          <legend class="visually-hidden">Compare the sample pull request revisions</legend>
-          <input type="radio" name="revision" id="original" checked><input type="radio" name="revision" id="updated">
-          <div class="revisions"><label for="original">Original diff</label><label for="updated">After the fix</label></div>
-          <div class="revision original">
-            <div class="code-lines" aria-label="Original code change">
-              <div><span>1</span><code>function averageScore(scores) {</code></div>
-              <div><span>2</span><code>  const total = sum(scores);</code></div>
-              <div class="highlight"><span>3</span><code>  return total / scores.length;</code></div>
-              <div><span>4</span><code>}</code></div>
-            </div>
-            <div class="note"><span class="mark note-mark" aria-hidden="true"><i></i></span><div><strong>Handle empty scores</strong><p>An empty array returns <code>NaN</code>. Decide what an empty result should be and cover it with a test.</p></div></div>
-          </div>
-          <div class="revision updated">
-            <div class="code-lines" aria-label="Updated code change">
-              <div><span>1</span><code>function averageScore(scores) {</code></div>
-              <div class="addition"><span>2</span><code>  if (scores.length === 0) return null;</code></div>
-              <div><span>3</span><code>  const total = sum(scores);</code></div>
-              <div><span>4</span><code>  return total / scores.length;</code></div>
-              <div><span>5</span><code>}</code></div>
-            </div>
-            <div class="note"><span class="mark note-mark" aria-hidden="true"><i></i></span><div><strong>The next commit handles empty input</strong><p>The PR received a fresh review automatically after the update.</p></div></div>
-          </div>
-        </fieldset>
+    <figure class="proof" aria-labelledby="proof-caption">
+      <div class="proof-frame">
+        <div class="proof-bar"><span>GitHub pull request #1</span><span>score.js</span></div>
+        <a class="proof-image" href="${demoUrl}" aria-label="Open the original review on GitHub">
+          <img src="/github-review.jpg" width="809" height="414" alt="Screenshot of CodeReviewerByAkash posting an AI code review on GitHub and flagging missing test coverage in score.js.">
+        </a>
       </div>
-      <figcaption id="demo-caption">Adapted from <a href="${demoUrl}">a real CodeReviewer pull request</a>.</figcaption>
+      <figcaption id="proof-caption">A review posted automatically on <a href="${demoUrl}">our public test PR</a>.</figcaption>
     </figure>
   </section>
   <section class="workflow" id="workflow" aria-labelledby="workflow-title">

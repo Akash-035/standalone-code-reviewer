@@ -2,7 +2,10 @@ import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dashboard, landing, panel } from './product.js';
 
-const css = readFileSync(new URL('./public/product.css', import.meta.url));
+const assets = new Map([
+  ['/product.css', { body: readFileSync(new URL('./public/product.css', import.meta.url)), type: 'text/css; charset=utf-8' }],
+  ['/github-review.jpg', { body: readFileSync(new URL('./public/github-review.jpg', import.meta.url)), type: 'image/jpeg' }],
+]);
 const loginLifetime = 10 * 60;
 const sessionLifetime = 60 * 60;
 const randomId = () => randomBytes(32).toString('base64url');
@@ -25,7 +28,7 @@ function send(response, status, body, type = 'text/html; charset=utf-8') {
   response.writeHead(status, {
     'Content-Type': type,
     'Cache-Control': 'no-store',
-    'Content-Security-Policy': "default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+    'Content-Security-Policy': "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
     'Referrer-Policy': 'no-referrer',
     'X-Content-Type-Options': 'nosniff',
   });
@@ -138,8 +141,9 @@ export function createProductRoutes(config, allowedRepositoryIds) {
       send(response, 200, landing());
       return true;
     }
-    if (request.method === 'GET' && url.pathname === '/product.css') {
-      send(response, 200, css, 'text/css; charset=utf-8');
+    const asset = assets.get(url.pathname);
+    if (request.method === 'GET' && asset) {
+      send(response, 200, asset.body, asset.type);
       return true;
     }
     const dashboardRoute = request.method === 'GET' && ['/dashboard', '/auth/github', '/auth/github/callback'].includes(url.pathname);
