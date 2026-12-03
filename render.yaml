@@ -13,5 +13,7 @@ services:
         sync: false
       - key: OPENROUTER_API_KEY
         sync: false
+      - key: REVIEW_ALLOWED_REPOSITORY_IDS
+        sync: false
       - key: OPENROUTER_MODEL
         value: openrouter/free

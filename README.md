@@ -37,7 +37,9 @@ The webhook path is `/webhooks/github`. With a tunnel, use the full HTTPS URL th
 
 [GitHub's App registration guide](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app)
 
-## 4. Start and verify
+## 4. Allow a test repository and verify
+
+Set `REVIEW_ALLOWED_REPOSITORY_IDS` to the comma-separated numeric IDs of repositories authorized to use your model credits. The public test repository `Akash-035/Akash-035` has ID `526665407`. Use a branch in an approved repository for the test PR. Fork PRs and repositories outside the list are ignored before any model request.
 
 ```sh
 npm start
@@ -55,7 +57,7 @@ npm run check
 ## Deploy the reviewer
 
 1. Push the source to a Git repository connected to an always-on hosting service. The included Dockerfile copies only the manifest and app source. Keep the local `.env` and private key out of Git.
-2. Create a single-instance Docker web service with the health check path set to `/health`. In the host's secret settings, enter the five required variables from your local `.env`. Let the host provide `PORT`. For Render, follow [Docker on Render](https://render.com/docs/docker).
+2. Create a single-instance Docker web service with the health check path set to `/health`. In the host's secret settings, enter the required variables from your local `.env`. Let the host provide `PORT`. For Render, follow [Docker on Render](https://render.com/docs/docker).
 3. Set `OPENROUTER_MODEL=openrouter/free` to use the model router that reviewed the public test PR, or keep Flint as the primary and set `OPENROUTER_FALLBACK_MODEL=openrouter/free`. The fallback receives the same diff if the primary returns no review text. Select models permitted to process the repository's code.
 4. After `https://YOUR_HOST/health` returns HTTP 200 and `"ready":true`, update the GitHub App's webhook URL to `https://YOUR_HOST/webhooks/github`. Keep the webhook secret the same on GitHub and the host.
 5. Push a new commit to a test PR. Verify HTTP 202 in the GitHub App's **Advanced → Recent Deliveries**, then confirm a bot review appears for the new commit.

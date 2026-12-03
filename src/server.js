@@ -8,12 +8,17 @@ const required = [
   'GITHUB_WEBHOOK_SECRET',
   'OPENROUTER_API_KEY',
   'OPENROUTER_MODEL',
+  'REVIEW_ALLOWED_REPOSITORY_IDS',
 ];
 const config = Object.fromEntries(required.map((name) => [name, process.env[name]?.trim()]));
 config.OPENROUTER_FALLBACK_MODEL = process.env.OPENROUTER_FALLBACK_MODEL?.trim();
 const missing = required.filter((name) => !config[name]);
+const allowedRepositoryIds = new Set(config.REVIEW_ALLOWED_REPOSITORY_IDS?.split(',').map((id) => id.trim()));
 let privateKey;
 let invalidConfig = null;
+if ([...allowedRepositoryIds].some((id) => !/^[1-9]\d*$/.test(id))) {
+  invalidConfig = 'REVIEW_ALLOWED_REPOSITORY_IDS must contain comma-separated numeric repository IDs';
+}
 if (config.GITHUB_APP_ID && !/^\d+$/.test(config.GITHUB_APP_ID)) {
   invalidConfig = 'GITHUB_APP_ID must be numeric';
 }
@@ -86,6 +91,9 @@ async function handle(request, response) {
       !Number.isSafeInteger(pr?.number) ||
       !/^[a-f0-9]{40}$/.test(pr?.head?.sha)) {
     return send(response, 400, { error: 'Invalid pull request payload' });
+  }
+  if (!allowedRepositoryIds.has(String(payload.repository.id)) || pr.head.repo?.id !== payload.repository.id) {
+    return send(response, 200, { status: 'ignored' });
   }
 
   const job = [payload.repository.id, pr.number, pr.head.sha].join('/');
