@@ -61,3 +61,11 @@ npm run check
 3. Set `OPENROUTER_MODEL=openrouter/free` to use the model router that reviewed the public test PR, or keep Flint as the primary and set `OPENROUTER_FALLBACK_MODEL=openrouter/free`. The fallback receives the same diff if the primary returns no review text. Select models permitted to process the repository's code.
 4. After `https://YOUR_HOST/health` returns HTTP 200 and `"ready":true`, update the GitHub App's webhook URL to `https://YOUR_HOST/webhooks/github`. Keep the webhook secret the same on GitHub and the host.
 5. Push a new commit to a test PR. Verify HTTP 202 in the GitHub App's **Advanced → Recent Deliveries**, then confirm a bot review appears for the new commit.
+
+## Product page and review usage dashboard
+
+The product page is served at `/`. The dashboard at `/dashboard` uses a GitHub App user access token to read repositories the signed-in user and the app can both access. It counts posted bot reviews on the 12 most recently updated PRs per selected repository, including historical activity. Usage here means posted reviews and does not include OpenRouter tokens or cost.
+
+To enable sign-in, add `https://YOUR_HOST/auth/github/callback` to **Callback URLs** in the GitHub App settings. In Render's environment settings, set `PUBLIC_BASE_URL` to `https://YOUR_HOST`, copy the GitHub App's **Client ID** into `GITHUB_CLIENT_ID`, and generate a **Client secret** for `GITHUB_CLIENT_SECRET`. A deployment without these settings still serves the product page and reviews webhooks. For local sign-in, use `http://localhost:PORT` as the origin and register its matching callback separately.
+
+Sessions last up to one hour and stay in memory on the single Render instance. Restarting or spinning down the instance requires a fresh sign-in. GitHub serves as the source for review history.

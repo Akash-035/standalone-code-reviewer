@@ -1,6 +1,7 @@
 import { createHmac, createPrivateKey, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
 import { reviewPullRequest } from './reviewer.js';
+import { createProductRoutes } from './dashboard.js';
 
 const required = [
   'GITHUB_APP_ID',
@@ -37,6 +38,7 @@ const maxBodyBytes = 2 * 1024 * 1024;
 const active = new Set();
 const actions = new Set(['opened', 'reopened', 'synchronize', 'ready_for_review']);
 const port = Number(process.env.PORT || 3000);
+const productRoutes = createProductRoutes(config, allowedRepositoryIds);
 
 function send(response, status, body) {
   response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -50,9 +52,10 @@ function verify(body, signature) {
 }
 
 async function handle(request, response) {
-  if (request.method === 'GET' && ['/', '/health'].includes(request.url)) {
-    return send(response, request.url === '/health' && !ready ? 503 : 200, { service: 'code-reviewer', ready, missing, invalidConfig });
+  if (request.method === 'GET' && request.url === '/health') {
+    return send(response, ready ? 200 : 503, { service: 'code-reviewer', ready, missing, invalidConfig });
   }
+  if (await productRoutes(request, response)) return;
   if (request.method !== 'POST' || request.url !== '/webhooks/github') {
     return send(response, 404, { error: 'Not found' });
   }
