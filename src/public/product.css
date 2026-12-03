@@ -92,8 +92,10 @@ h2{margin:0 0 17px;font-size:clamp(2rem,4vw,3.55rem);letter-spacing:-.062em;line
 .panel p{margin:.45rem 0 0;color:var(--muted)}
 .dashboard .panel>.button{margin-top:18px}
 .picker{margin:0 0 20px}
-.picker label{display:block;margin:0 0 7px;color:var(--muted)}
-.picker>div{display:flex;gap:9px;flex-wrap:wrap}
+.picker label,.picker>span{display:block;margin:0 0 7px;color:var(--muted)}
+.picker>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.repo-name{font-weight:650;overflow-wrap:anywhere}
+.checked-at{margin:7px 0 0;color:var(--muted);font-size:.875rem}
 select{max-width:100%;padding:8px;background:white;color:var(--ink);border:1px solid var(--line);border-radius:7px;font:inherit}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;margin-bottom:15px}
 .stats .panel>strong{display:block;font-size:1.6rem;margin:.25rem 0;color:var(--green)}

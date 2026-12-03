@@ -83,14 +83,19 @@ export function panel(title, description, action = '') {
   return page(title, `<main class="shell dashboard"><section class="panel"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p>${action}</section></main>`);
 }
 
-export function dashboard(user, repositories, selected, approved, reviews) {
+export function dashboard(user, repositories, selected, approved, reviews, checkedAt = new Date()) {
   const options = repositories.map(repo =>
     `<option value="${repo.id}"${repo.id === selected?.id ? ' selected' : ''}>${escapeHtml(repo.full_name)}</option>`).join('');
   const rows = reviews.map(({ url, title, number, date }) => {
     const day = new Date(date).toISOString().slice(0, 10);
     return `<li><a href="${escapeHtml(url)}"><strong>${escapeHtml(title)}</strong><span>PR #${number}</span></a><time datetime="${day}">${day}</time></li>`;
   }).join('');
-  const details = selected ? `<form class="picker" action="/dashboard"><label for="repo">Repository</label><div><select name="repo" id="repo">${options}</select><button class="button secondary">Show usage</button></div></form>
+  const checkedTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(checkedAt);
+  const picker = repositories.length === 1
+    ? `<span class="repo-name">${escapeHtml(selected?.full_name)}</span><input type="hidden" name="repo" value="${selected?.id}"><button class="button secondary" type="submit">Refresh usage</button>`
+    : `<select name="repo" id="repo">${options}</select><button class="button secondary" type="submit">Show usage</button>`;
+  const repoLabel = repositories.length === 1 ? '<span>Repository</span>' : '<label for="repo">Repository</label>';
+  const details = selected ? `<form class="picker" action="/dashboard">${repoLabel}<div>${picker}</div><p class="checked-at">Last checked <time datetime="${checkedAt.toISOString()}">${checkedTime} UTC</time></p></form>
   <div class="stats"><div class="panel"><span>Reviews posted</span><strong>${reviews.length}</strong><p>Across the 12 most recently updated pull requests.</p></div>
   <div class="panel"><span>Automatic reviews</span><strong>${approved ? 'Enabled' : 'Pending approval'}</strong><p>${approved ? 'Ready pull requests from branches in this repository can be reviewed.' : 'Share this repository ID with the app administrator to request approval.'}</p><code>${selected.id}</code></div></div>
   <section class="panel history"><h2>Recent reviews</h2>${rows ? `<ul>${rows}</ul>` : '<p>No bot reviews found in this repository’s recent pull requests.</p>'}</section>` :
